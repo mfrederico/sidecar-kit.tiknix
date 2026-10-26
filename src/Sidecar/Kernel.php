@@ -245,12 +245,17 @@ class Kernel {
      * Only a top-level page load (Sec-Fetch-Dest: document — the same page inside core's frame
      * says "iframe"), only GET, never the SSO hand-off itself, never a visitor without a session
      * (public pages stay public). A browser that sends no Sec-Fetch-Dest is let through.
+     *
+     * A sidecar with pages that are for ANYONE — an unsubscribe page reached from an email, a
+     * tracked link — names their first segments in [sidecar] public (comma-separated): a member
+     * who happens to hold a session here must land on that page itself, not on core's shell.
      */
     private static function enterThroughCore(string $class): bool {
         if (!Flight::get('sidecar.embedded')) return false;
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') return false;
         if (strtolower($_SERVER['HTTP_SEC_FETCH_DEST'] ?? '') !== 'document') return false;
-        if (strtolower($class) === 'sso' || Sso::session() === null) return false;
+        $public = array_filter(array_map('trim', explode(',', strtolower((string) (Flight::get('sidecar.public') ?? '')))));
+        if (strtolower($class) === 'sso' || in_array(strtolower($class), $public, true) || Sso::session() === null) return false;
         $core = rtrim((string) (Flight::get('sidecar.core_url') ?? ''), '/');
         if ($core === '') return false;
         $to = (string) ($_SERVER['REQUEST_URI'] ?? '/');
