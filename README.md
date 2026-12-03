@@ -13,6 +13,10 @@ they all share so a new sidecar is *its own controllers + views* and nothing els
   to the sidecar's own controllers.
 - `src/Sidecar/Sso.php` — consume the token minted by core at `/sidecar/launch/<name>`
   and start a same-site session (`Sso::session()`).
+- `src/Sidecar/OidcSso.php` — opt-in "Sign in with Tiknix": a second way in, through
+  auth.tiknix.com (OpenID Connect), beside core's launch. A sidecar's `controls/Sso.php`
+  extends it instead of `Sso`, adds an `[auth]` section and loads `tiknix/auth-client`
+  from its own `composer.json`. The class comment is the guide; Insights is the example.
 - `src/Sidecar/Token.php` — HMAC token verify (shared `sso_secret`).
 - `src/Sidecar/Access.php` — the SSO'd member's accessible instances (via core DB).
 - `src/Sidecar/Registry.php` — `[sidecar.<name>]` discovery (core side).
